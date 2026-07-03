@@ -16,6 +16,7 @@ import type { Tier } from "@/lib/types";
 import { createClient } from "@/lib/supabase/client";
 import { HintButton } from "@/components/HintButton";
 import { SoundToggle } from "@/components/SoundToggle";
+import { HowToPlay } from "@/components/HowToPlay";
 import { sfx } from "@/lib/sfx";
 
 const R = 22; // neuron radius
@@ -240,7 +241,7 @@ export function NeuroBoard({ tier }: { tier: Tier }) {
 
   return (
     <div className="grid gap-6 md:grid-cols-[1fr_240px]">
-      <div>
+      <div className="min-w-0">
         <div className="mb-3 rounded-xl border border-panel-edge bg-panel px-4 py-3">
           <p className="font-display text-lg text-neuro">
             Chapter {levelIndex + 1}: {level.name}
@@ -336,13 +337,24 @@ export function NeuroBoard({ tier }: { tier: Tier }) {
           </div>
         </div>
 
+        <HowToPlay
+          id="neuro-quest"
+          title="NeuroQuest"
+          accent="neuro"
+          objective="Wire the neurons so the signal reaches every target neuron — and never lights up a decoy."
+          controls={[
+            { keys: "Drag", action: "Drag from one neuron to another to wire an axon" },
+            { keys: "Tap", action: "Tap an existing wire to remove it" },
+            { keys: "⚡ Fire", action: "Send the signal and watch it propagate" },
+          ]}
+        />
+
         <div className="rounded-xl border border-panel-edge bg-panel p-4 text-xs text-slate-400">
           <p className="mb-1 font-medium text-slate-300">Legend</p>
           <Legend color={KIND_COLOR.source} label="Sensory (always on)" />
           <Legend color={KIND_COLOR.inhibitory} label="Inhibitory (−1)" />
           <Legend color={KIND_COLOR.target} label="Target — must fire" ring />
           <Legend color={KIND_COLOR.avoid} label="Decoy — keep off" ring />
-          <p className="mt-2">Drag between neurons to wire. Click a wire to remove it.</p>
         </div>
 
         <HintButton tier={tier} game="neuro-quest" level={levelIndex + 1} />

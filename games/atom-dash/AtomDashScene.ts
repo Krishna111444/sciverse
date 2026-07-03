@@ -119,6 +119,11 @@ export class AtomDashScene extends Phaser.Scene {
     this.playerLane = Phaser.Math.Clamp(this.playerLane + dir, 0, LANES - 1);
   }
 
+  // Public entry point for on-screen (touch) control buttons.
+  steer(dir: number) {
+    this.move(dir);
+  }
+
   private get molecule(): Molecule {
     return this.plan.molecules[this.molIndex];
   }

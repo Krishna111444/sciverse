@@ -8,7 +8,9 @@ import type { Tier } from "@/lib/types";
 import { createClient } from "@/lib/supabase/client";
 import { HintButton } from "@/components/HintButton";
 import { SoundToggle } from "@/components/SoundToggle";
+import { HowToPlay } from "@/components/HowToPlay";
 import { sfx } from "@/lib/sfx";
+import type { AtomDashScene } from "@/games/atom-dash/AtomDashScene";
 
 interface Result {
   won: boolean;
@@ -24,7 +26,13 @@ export function AtomShell({ tier }: { tier: Tier }) {
   const [nonce, setNonce] = useState(0);
 
   const mountRef = useRef<HTMLDivElement>(null);
+  const gameRef = useRef<Phaser.Game | null>(null);
   const total = ATOM_LEVELS.length;
+
+  function steer(dir: number) {
+    const scene = gameRef.current?.scene.getScene("AtomDash") as AtomDashScene | null;
+    scene?.steer(dir);
+  }
 
   useEffect(() => {
     sfx.startAmbient("atom");
@@ -42,11 +50,13 @@ export function AtomShell({ tier }: { tier: Tier }) {
       setResult(null);
       setSaved(false);
       game = launchAtomDash(mountRef.current, { level, onResult: (r) => setResult(r) });
+      gameRef.current = game;
     })();
 
     return () => {
       disposed = true;
       game?.destroy(true);
+      gameRef.current = null;
     };
   }, [level, nonce]);
 
@@ -74,11 +84,29 @@ export function AtomShell({ tier }: { tier: Tier }) {
 
   return (
     <div className="grid gap-6 md:grid-cols-[1fr_240px]">
-      <div>
+      <div className="min-w-0">
         <div
           ref={mountRef}
-          className="mx-auto aspect-[600/520] w-full max-w-md overflow-hidden rounded-2xl border border-panel-edge bg-void"
+          className="mx-auto aspect-[600/520] w-full max-w-md touch-none overflow-hidden rounded-2xl border border-panel-edge bg-void"
         />
+
+        {/* On-screen lane controls — essential on phones (no keyboard) */}
+        <div className="mx-auto mt-3 flex w-full max-w-md gap-3">
+          <button
+            onClick={() => steer(-1)}
+            aria-label="Move left"
+            className="flex-1 rounded-xl border border-panel-edge bg-panel py-3 text-xl text-atom active:bg-panel-edge"
+          >
+            ◀
+          </button>
+          <button
+            onClick={() => steer(1)}
+            aria-label="Move right"
+            className="flex-1 rounded-xl border border-panel-edge bg-panel py-3 text-xl text-atom active:bg-panel-edge"
+          >
+            ▶
+          </button>
+        </div>
 
         {result && (
           <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-panel-edge bg-panel p-4">
@@ -130,11 +158,18 @@ export function AtomShell({ tier }: { tier: Tier }) {
           </div>
         </div>
 
-        <div className="rounded-xl border border-panel-edge bg-panel p-4 text-xs text-slate-400">
-          <p className="mb-1 font-medium text-slate-300">How to play</p>
-          Arrow keys / A–D (or tap left/right) to switch lanes. Catch the atoms the
-          molecule needs; dodge the wrong ones — each wrong atom costs stability.
-        </div>
+        <HowToPlay
+          id="atom-dash"
+          title="Atom Dash"
+          accent="atom"
+          objective="Build the target molecule shown at the top by catching the right atoms in the right amounts — before your stability (♥) runs out."
+          controls={[
+            { keys: "◀ ▶", action: "Tap the on-screen buttons below the board to change lane" },
+            { keys: "← →", action: "Or use arrow keys / A and D on a keyboard" },
+            { keys: "Tap board", action: "Tapping the left or right half also switches lanes" },
+            { keys: "Avoid", action: "Wrong atoms cost stability — dodge them" },
+          ]}
+        />
 
         <HintButton tier={tier} game="atom-dash" level={level} />
         <Link href="/" className="block text-center text-sm text-slate-500 hover:text-slate-300">

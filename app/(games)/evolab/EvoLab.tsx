@@ -16,6 +16,7 @@ import type { Tier } from "@/lib/types";
 import { createClient } from "@/lib/supabase/client";
 import { HintButton } from "@/components/HintButton";
 import { SoundToggle } from "@/components/SoundToggle";
+import { HowToPlay } from "@/components/HowToPlay";
 import { sfx } from "@/lib/sfx";
 
 export function EvoLab({ tier }: { tier: Tier }) {
@@ -120,7 +121,7 @@ export function EvoLab({ tier }: { tier: Tier }) {
 
   return (
     <div className="grid gap-6 md:grid-cols-[1fr_240px]">
-      <div>
+      <div className="min-w-0">
         <div className="mb-3 rounded-xl border border-panel-edge bg-panel px-4 py-3">
           <p className="font-display text-lg text-evo">
             {level.name} — {level.habitat}
@@ -249,12 +250,17 @@ export function EvoLab({ tier }: { tier: Tier }) {
           </div>
         </div>
 
-        <div className="rounded-xl border border-panel-edge bg-panel p-4 text-xs text-slate-400">
-          <p className="mb-1 font-medium text-slate-300">How evolution works here</p>
-          Each creature has random genes. Click the ones best suited to this habitat,
-          then breed them. Offspring inherit a blend of their parents&apos; genes, plus
-          random mutation. Repeat, and the trait shifts across the whole population.
-        </div>
+        <HowToPlay
+          id="evolab"
+          title="EvoLab"
+          accent="evo"
+          objective="Evolve the population until the target trait reaches its goal, before you run out of generations."
+          controls={[
+            { keys: "Tap", action: "Tap the creatures best suited to the habitat (pick at least 2 parents)" },
+            { keys: "🧬 Breed", action: "Breed them — offspring inherit blended genes plus mutation" },
+            { keys: "Repeat", action: "Keep selecting the strongest until the trait bar fills" },
+          ]}
+        />
 
         <HintButton tier={tier} game="evolab" level={levelIndex + 1} />
         <Link href="/" className="block text-center text-sm text-slate-500 hover:text-slate-300">

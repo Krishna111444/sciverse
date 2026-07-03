@@ -4,6 +4,24 @@ Follow these in order. The **minimum to see it live today is just Step 1 + Step 
 (Supabase + Vercel). Stripe and Anthropic can be added later — the app runs without
 them (payments and AI hints are simply disabled until you add those keys).
 
+## Where does this get deployed? (read this first)
+
+SciVerse is a **web app** built with Next.js. The right home for it is **Vercel** —
+the company that makes Next.js. It's free to start, deploys in ~2 minutes, and gives
+you a live URL. That's Step 4 below.
+
+**Is it a mobile app?** It's a **responsive web app that works on any phone browser**,
+and it's also a **PWA** (Progressive Web App): on a phone, open your live URL in Chrome
+or Safari and choose "Add to Home Screen" — SciVerse installs an icon and runs
+full-screen with no browser bars, just like a native app. The layout, game boards, and
+on-screen controls (Atom Dash has ◀ ▶ buttons since phones have no keyboard) are all
+built to fit a phone screen.
+
+**Do I need the Apple App Store / Google Play?** Not to launch, and not to make money —
+the PWA covers phones today. If you later want a store listing specifically, the app can
+be wrapped with a tool called **Capacitor** into native iOS/Android shells. That's a
+future step, not required now, and I can help with it when you're ready.
+
 ---
 
 ## Step 1 — Supabase (database + login) · required

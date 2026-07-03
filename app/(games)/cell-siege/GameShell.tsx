@@ -7,6 +7,7 @@ import type { Tier } from "@/lib/types";
 import { createClient } from "@/lib/supabase/client";
 import { HintButton } from "@/components/HintButton";
 import { SoundToggle } from "@/components/SoundToggle";
+import { HowToPlay } from "@/components/HowToPlay";
 import { sfx } from "@/lib/sfx";
 
 interface Result {
@@ -91,10 +92,10 @@ export function GameShell({
   return (
     <div className="grid gap-6 md:grid-cols-[1fr_240px]">
       {/* ── Game board ──────────────────────────────────── */}
-      <div>
+      <div className="min-w-0">
         <div
           ref={mountRef}
-          className="aspect-[616/530] w-full overflow-hidden rounded-2xl border border-panel-edge bg-void"
+          className="aspect-[616/530] w-full touch-none overflow-hidden rounded-2xl border border-panel-edge bg-void"
         />
 
         {locked && (
@@ -167,11 +168,18 @@ export function GameShell({
           </div>
         </div>
 
-        <div className="rounded-xl border border-panel-edge bg-panel p-4 text-xs text-slate-400">
-          <p className="mb-1 font-medium text-slate-300">How to play</p>
-          Pick a defender below the board, click a tile to place it, then start the
-          wave. Keep pathogens off the organ.
-        </div>
+        <HowToPlay
+          id="cell-siege"
+          title="Cell Siege"
+          accent="bio"
+          objective="Defend your ORGAN. Place immune cells along the path and survive every wave of pathogens before they reach the end."
+          controls={[
+            { keys: "Tap", action: "Select a defender from the bar under the board (each costs ATP)" },
+            { keys: "Tap", action: "Then tap a tile beside the path to place it" },
+            { keys: "▶ Start Wave", action: "Begin the assault — cells fire automatically" },
+            { keys: "💡 Hint", action: "Ask the AI tutor if you're stuck (Pro)" },
+          ]}
+        />
 
         <HintButton tier={tier} game="cell-siege" level={level} />
       </aside>
