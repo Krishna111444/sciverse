@@ -16,7 +16,11 @@
       "Bash(git -c 'user.name=Krishna Salini G' -c user.email=krishnasalinig@sssihl.edu.in commit -q -m 'Add NeuroQuest \\(game 2\\) + deploy guide *)",
       "PowerShell($env:Path = \"C:\\\\Program Files\\\\nodejs;\" + $env:Path; Set-Location \"D:\\\\SciVerse Next\"; $env:NEXT_PUBLIC_SUPABASE_URL=\"https://placeholder.supabase.co\"; $env:NEXT_PUBLIC_SUPABASE_ANON_KEY=\"placeholder\"; npm run build 2>&1 | Select-String -Pattern \"Failed|Type error|error TS|\\\\.tsx|\\\\.ts:|✓ Compiled|Compiled successfully|Route \\\\\\(|evolab|atom-dash|neuro-quest|cell-siege\" | Select-Object -First 30)",
       "PowerShell($env:Path = \"C:\\\\Program Files\\\\nodejs;\" + $env:Path; Set-Location \"D:\\\\SciVerse Next\"; $env:NEXT_PUBLIC_SUPABASE_URL=\"https://placeholder.supabase.co\"; $env:NEXT_PUBLIC_SUPABASE_ANON_KEY=\"placeholder\"; npm run build 2>&1 | Select-String -Pattern \"Failed|Type error|error TS|✓ Compiled|Compiled successfully|Route \\\\\\(|cell-siege|neuro-quest|evolab|atom-dash|First Load\" | Select-Object -First 20)",
-      "Bash(git -c 'user.name=Krishna Salini G' -c user.email=krishnasalinig@sssihl.edu.in commit -q -m 'Add EvoLab + Atom Dash; all four games now live *)"
+      "Bash(git -c 'user.name=Krishna Salini G' -c user.email=krishnasalinig@sssihl.edu.in commit -q -m 'Add EvoLab + Atom Dash; all four games now live *)",
+      "PowerShell($env:Path = \"C:\\\\Program Files\\\\nodejs;\" + $env:Path; Set-Location \"D:\\\\SciVerse Next\"; $env:NEXT_PUBLIC_SUPABASE_URL=\"https://placeholder.supabase.co\"; $env:NEXT_PUBLIC_SUPABASE_ANON_KEY=\"placeholder\"; npm run build 2>&1 | Select-String -Pattern \"Failed|Type error|error TS|\\\\.tsx:|\\\\.ts:|✓ Compiled|Compiled successfully\" | Select-Object -First 20)",
+      "PowerShell($r = Invoke-WebRequest -UseBasicParsing \"http://localhost:3000/api/_validate\" -TimeoutSec 60; $r.Content)",
+      "PowerShell(try { $r = Invoke-WebRequest -UseBasicParsing \"http://localhost:3000/api/_validate\" -TimeoutSec 90; $r.Content } catch { \"ERR: $\\($_.Exception.Message\\)\" })",
+      "PowerShell($env:Path = \"C:\\\\Program Files\\\\nodejs;\" + $env:Path; Set-Location \"D:\\\\SciVerse Next\"; $env:NEXT_PUBLIC_SUPABASE_URL=\"https://placeholder.supabase.co\"; $env:NEXT_PUBLIC_SUPABASE_ANON_KEY=\"placeholder\"; npm run build 2>&1 | Select-String -Pattern \"Failed|Type error|error TS|✓ Compiled|Compiled successfully|Route \\\\\\(|cell-siege|neuro-quest|evolab|atom-dash|validate\" | Select-Object -First 20)"
     ]
   }
 }

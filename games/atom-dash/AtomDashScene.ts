@@ -10,6 +10,7 @@ import {
   type Molecule,
   SPAWN_POOL,
 } from "./content";
+import { sfx } from "@/lib/sfx";
 
 export interface AtomSceneOpts {
   level: number; // 1-based
@@ -38,6 +39,8 @@ export class AtomDashScene extends Phaser.Scene {
   private atoms: Atom[] = [];
   private spawnTimer = 0;
   private spawnEvery = 900;
+  private laneHi!: Phaser.GameObjects.Rectangle;
+  private glow!: Phaser.GameObjects.Arc;
 
   private molIndex = 0;
   private collected: Record<string, number> = {};
@@ -65,6 +68,17 @@ export class AtomDashScene extends Phaser.Scene {
     this.playerY = AH - 46;
 
     this.add.rectangle(0, 0, AW, AH, COL.void).setOrigin(0);
+    // drifting starfield for depth
+    for (let i = 0; i < 46; i++) {
+      this.add
+        .circle(Math.random() * AW, HUD + Math.random() * (AH - HUD), Math.random() < 0.2 ? 1.6 : 1, 0x243350)
+        .setDepth(-1);
+    }
+    // highlight the player's current lane
+    this.laneHi = this.add
+      .rectangle(this.laneX[this.playerLane], (HUD + AH) / 2, AW / LANES, AH - HUD, COL.atom, 0.06)
+      .setOrigin(0.5)
+      .setDepth(-1);
     // lane dividers
     const g = this.add.graphics();
     g.lineStyle(1, COL.edge, 0.5);
@@ -77,7 +91,9 @@ export class AtomDashScene extends Phaser.Scene {
     this.hudProg = this.add.text(14, 42, "", { fontSize: "14px", color: COL.text });
     this.hudStats = this.add.text(AW - 14, 12, "", { fontSize: "13px", color: COL.text }).setOrigin(1, 0);
 
-    // player = a nucleus
+    // player = a nucleus with a soft glow
+    this.glow = this.add.circle(this.laneX[this.playerLane], this.playerY, 26, COL.atom, 0.18);
+    this.tweens.add({ targets: this.glow, scale: 1.25, alpha: 0.08, duration: 900, yoyo: true, repeat: -1, ease: "Sine.inOut" });
     this.player = this.add.circle(this.laneX[this.playerLane], this.playerY, 20, COL.atom).setStrokeStyle(3, 0x0b1120);
     this.add.circle(this.laneX[this.playerLane], this.playerY, 7, 0xffffff, 0.5).setDepth(1);
 
@@ -131,7 +147,10 @@ export class AtomDashScene extends Phaser.Scene {
 
     // move player toward its lane smoothly
     const tx = this.laneX[this.playerLane];
-    this.player.x += (tx - this.player.x) * Math.min(1, dt * 14);
+    const ease = Math.min(1, dt * 14);
+    this.player.x += (tx - this.player.x) * ease;
+    this.glow.x = this.player.x;
+    this.laneHi.x += (tx - this.laneHi.x) * ease;
 
     // spawn
     this.spawnTimer += delta;
@@ -182,11 +201,14 @@ export class AtomDashScene extends Phaser.Scene {
       this.collected[symbol] = (this.collected[symbol] ?? 0) + 1;
       this.score += 10;
       this.pulse(0x34d399);
+      sfx.play("collect");
       if (this.moleculeComplete()) this.assemble();
     } else {
       // wrong or surplus atom — destabilizes
       this.stability -= 1;
       this.pulse(0xf87171);
+      sfx.play("error");
+      this.cameras.main.shake(140, 0.011);
       if (this.stability <= 0) return this.finish(false);
     }
     this.refreshHud();
@@ -198,6 +220,7 @@ export class AtomDashScene extends Phaser.Scene {
 
   private assemble() {
     this.score += 100;
+    sfx.play("breed");
     this.flashMolecule();
     if (this.molIndex + 1 >= this.plan.molecules.length) {
       this.finish(true);
@@ -226,6 +249,7 @@ export class AtomDashScene extends Phaser.Scene {
   private finish(won: boolean) {
     if (this.over) return;
     this.over = true;
+    sfx.play(won ? "win" : "lose");
     const stars = !won ? 0 : this.stability >= this.plan.lives ? 3 : this.stability >= 2 ? 2 : 1;
     const finalScore = won ? this.score + this.stability * 50 : this.score;
 

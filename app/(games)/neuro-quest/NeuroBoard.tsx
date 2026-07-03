@@ -15,6 +15,8 @@ import {
 import type { Tier } from "@/lib/types";
 import { createClient } from "@/lib/supabase/client";
 import { HintButton } from "@/components/HintButton";
+import { SoundToggle } from "@/components/SoundToggle";
+import { sfx } from "@/lib/sfx";
 
 const R = 22; // neuron radius
 
@@ -35,6 +37,8 @@ export function NeuroBoard({ tier }: { tier: Tier }) {
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dragRef = useRef<{ from: string; x: number; y: number } | null>(null);
+  const rafRef = useRef<number>(0);
+  const pulseRef = useRef<{ active: Set<string>; t: number } | null>(null);
 
   const level = NEURO_LEVELS[levelIndex];
   const byId = useCallback((id: string) => level.neurons.find((n) => n.id === id)!, [level]);
@@ -79,12 +83,36 @@ export function NeuroBoard({ tier }: { tier: Tier }) {
       ctx.setLineDash([]);
     }
 
-    for (const n of level.neurons) drawNeuron(ctx, n, !!active?.has(n.id));
+    // firing pulses travelling along active edges
+    const pulse = pulseRef.current;
+    if (pulse) {
+      for (const e of allEdges) {
+        if (!pulse.active.has(e.from)) continue;
+        const a = byId(e.from);
+        const b = byId(e.to);
+        const px = a.x + (b.x - a.x) * pulse.t;
+        const py = a.y + (b.y - a.y) * pulse.t;
+        ctx.fillStyle = signOf(a.kind) < 0 ? "#a78bfa" : "#fde68a";
+        ctx.beginPath();
+        ctx.arc(px, py, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    for (const n of level.neurons) drawNeuron(ctx, n, !!active?.has(n.id) || !!pulse?.active.has(n.id));
   }, [level, edges, active, byId]);
 
   useEffect(() => {
     draw();
   }, [draw]);
+
+  useEffect(() => {
+    sfx.startAmbient("neuro");
+    return () => {
+      sfx.stopAmbient();
+      cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
 
   // ── Pointer → logical coordinate mapping ──────────────────
   function toLocal(e: React.PointerEvent): { x: number; y: number } {
@@ -144,16 +172,33 @@ export function NeuroBoard({ tier }: { tier: Tier }) {
     // No duplicates, respect the budget.
     if (edges.some((ed) => ed.from === drag.from && ed.to === target.id)) return;
     if (edges.length >= level.budget) return;
+    sfx.play("wire");
     setEdges((prev) => [...prev, { from: drag.from, to: target.id }]);
     setActive(null);
   }
 
-  // ── Fire ──────────────────────────────────────────────────
+  // ── Fire — animate the signal travelling before revealing the result ──
   function fire() {
+    if (pulseRef.current) return;
     const set = propagate(level, edges);
-    setActive(set);
-    const won = isSolved(level, set);
-    setResult(won ? "win" : "lose");
+    sfx.play("fire");
+    const start = performance.now();
+    const DUR = 650;
+    const step = () => {
+      const t = Math.min(1, (performance.now() - start) / DUR);
+      pulseRef.current = { active: set, t };
+      draw();
+      if (t < 1) {
+        rafRef.current = requestAnimationFrame(step);
+      } else {
+        pulseRef.current = null;
+        setActive(set);
+        const won = isSolved(level, set);
+        setResult(won ? "win" : "lose");
+        sfx.play(won ? "win" : "lose");
+      }
+    };
+    rafRef.current = requestAnimationFrame(step);
   }
   function reset() {
     setEdges([]);
@@ -268,8 +313,11 @@ export function NeuroBoard({ tier }: { tier: Tier }) {
       </div>
 
       <aside className="space-y-5">
+        <div className="flex items-center justify-between">
+          <h3 className="text-xs uppercase tracking-wide text-slate-500">Chapters</h3>
+          <SoundToggle />
+        </div>
         <div>
-          <h3 className="mb-2 text-xs uppercase tracking-wide text-slate-500">Chapters</h3>
           <div className="grid grid-cols-3 gap-2">
             {NEURO_LEVELS.map((lv, i) => (
               <button

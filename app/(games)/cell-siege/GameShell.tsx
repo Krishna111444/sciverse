@@ -6,6 +6,8 @@ import type Phaser from "phaser";
 import type { Tier } from "@/lib/types";
 import { createClient } from "@/lib/supabase/client";
 import { HintButton } from "@/components/HintButton";
+import { SoundToggle } from "@/components/SoundToggle";
+import { sfx } from "@/lib/sfx";
 
 interface Result {
   won: boolean;
@@ -31,6 +33,12 @@ export function GameShell({
   const mountRef = useRef<HTMLDivElement>(null);
   const gameRef = useRef<Phaser.Game | null>(null);
   const locked = level > maxLevel;
+
+  // Ambient soundtrack for the whole session.
+  useEffect(() => {
+    sfx.startAmbient("bio");
+    return () => sfx.stopAmbient();
+  }, []);
 
   // Boot / tear down Phaser when the level (or restart nonce) changes.
   useEffect(() => {
@@ -131,8 +139,11 @@ export function GameShell({
 
       {/* ── Sidebar: level select + hints ───────────────── */}
       <aside className="space-y-5">
+        <div className="flex items-center justify-between">
+          <h3 className="text-xs uppercase tracking-wide text-slate-500">Levels</h3>
+          <SoundToggle />
+        </div>
         <div>
-          <h3 className="mb-2 text-xs uppercase tracking-wide text-slate-500">Levels</h3>
           <div className="grid grid-cols-5 gap-2">
             {Array.from({ length: totalLevels }, (_, i) => i + 1).map((n) => {
               const isLocked = n > maxLevel;

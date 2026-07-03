@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getEntitlement } from "@/lib/entitlements";
 import { GAMES } from "@/lib/types";
 import { PortalCard } from "@/components/PortalCard";
+import { SoundToggle } from "@/components/SoundToggle";
 
 export default async function HubPage() {
   const supabase = createClient();
@@ -33,6 +34,7 @@ export default async function HubPage() {
         </div>
 
         <nav className="flex items-center gap-4 text-sm">
+          <SoundToggle />
           {user ? (
             <>
               <span className="hidden text-slate-400 sm:inline">🔥 {streak}-day streak</span>

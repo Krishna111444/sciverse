@@ -20,6 +20,7 @@ import {
   ROWS,
   TILE,
 } from "./content";
+import { sfx } from "@/lib/sfx";
 
 export interface SceneOpts {
   level: number;
@@ -147,6 +148,10 @@ export class CellSiegeScene extends Phaser.Scene {
   // ── Drawing ───────────────────────────────────────────────
   private drawBackground() {
     this.add.rectangle(0, 0, GAME_W, GAME_H, COL.void).setOrigin(0);
+    // subtle depth gradient across the play area
+    const grad = this.add.graphics().setDepth(-1);
+    grad.fillGradientStyle(0x0a1120, 0x0a1120, 0x0d1a2e, 0x0d1a2e, 1);
+    grad.fillRect(0, HUD_H, GAME_W, PLAY_H);
     // faint grid
     const g = this.add.graphics().setDepth(0);
     g.lineStyle(1, COL.edge, 0.35);
@@ -174,7 +179,16 @@ export class CellSiegeScene extends Phaser.Scene {
   private drawBase() {
     const b = this.waypoints[this.waypoints.length - 1];
     this.add.circle(b.x, b.y, 20, COL.panel).setStrokeStyle(3, COL.bio).setDepth(2);
-    this.add.circle(b.x, b.y, 9, COL.bio, 0.5).setDepth(2);
+    const core = this.add.circle(b.x, b.y, 9, COL.bio, 0.5).setDepth(2);
+    this.tweens.add({
+      targets: core,
+      scale: 1.7,
+      alpha: 0.2,
+      duration: 1100,
+      yoyo: true,
+      repeat: -1,
+      ease: "Sine.inOut",
+    });
     this.add
       .text(b.x, b.y, "ORGAN", { fontSize: "9px", color: "#34d399", fontStyle: "bold" })
       .setOrigin(0.5)
@@ -273,6 +287,7 @@ export class CellSiegeScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(5);
     this.towers.push({ def: this.selected, x, y, lastFired: 0 });
+    sfx.play("place");
     this.refreshHud();
     this.refreshBar();
   }
@@ -310,6 +325,7 @@ export class CellSiegeScene extends Phaser.Scene {
     this.spawnQueue = queue;
     this.waveStart = this.time.now;
     this.waveActive = true;
+    sfx.play("wave");
     this.refreshHud();
   }
 
@@ -390,6 +406,8 @@ export class CellSiegeScene extends Phaser.Scene {
 
   private reachBase(m: Pathogen) {
     this.lives = Math.max(0, this.lives - m.baseDamage);
+    this.cameras.main.shake(160, 0.006 + m.baseDamage * 0.002);
+    sfx.play("error");
     this.killPathogen(m, false);
     this.refreshHud();
     if (this.lives <= 0) this.endGame(false);
@@ -411,6 +429,8 @@ export class CellSiegeScene extends Phaser.Scene {
       }
       if (!best) continue;
       t.lastFired = time;
+      const flash = this.add.circle(t.x, t.y, 15, t.def.bulletColor, 0.5).setDepth(4);
+      this.tweens.add({ targets: flash, scale: 0.2, alpha: 0, duration: 140, onComplete: () => flash.destroy() });
       this.projectiles.push({
         x: t.x,
         y: t.y,
@@ -470,12 +490,33 @@ export class CellSiegeScene extends Phaser.Scene {
   private killPathogen(m: Pathogen, reward: boolean) {
     if (m.removed) return;
     m.removed = true;
+    const { x, y } = m;
+    const color = m.arc.fillColor;
     m.arc.destroy();
     m.label.destroy();
     if (reward) {
       this.atp += m.reward;
+      sfx.play("kill");
+      this.killBurst(x, y, color);
       this.refreshHud();
       this.refreshBar();
+    }
+  }
+
+  private killBurst(x: number, y: number, color: number) {
+    for (let i = 0; i < 7; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const d = 10 + Math.random() * 16;
+      const p = this.add.circle(x, y, 3, color).setDepth(8);
+      this.tweens.add({
+        targets: p,
+        x: x + Math.cos(a) * d,
+        y: y + Math.sin(a) * d,
+        alpha: 0,
+        scale: 0.3,
+        duration: 260 + Math.random() * 160,
+        onComplete: () => p.destroy(),
+      });
     }
   }
 
@@ -493,6 +534,7 @@ export class CellSiegeScene extends Phaser.Scene {
     }
 
     for (const p of this.projectiles) {
+      g.fillStyle(p.color, 0.25).fillCircle(p.x, p.y, 6);
       g.fillStyle(p.color, 1).fillCircle(p.x, p.y, 3.5);
     }
 
@@ -572,6 +614,7 @@ export class CellSiegeScene extends Phaser.Scene {
     if (this.over) return;
     this.over = true;
     this.waveActive = false;
+    sfx.play(won ? "win" : "lose");
 
     const frac = this.lives / this.maxLives;
     const stars = !won ? 0 : frac >= 0.99 ? 3 : frac >= 0.6 ? 2 : 1;

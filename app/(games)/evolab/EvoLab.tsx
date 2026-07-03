@@ -15,6 +15,8 @@ import {
 import type { Tier } from "@/lib/types";
 import { createClient } from "@/lib/supabase/client";
 import { HintButton } from "@/components/HintButton";
+import { SoundToggle } from "@/components/SoundToggle";
+import { sfx } from "@/lib/sfx";
 
 export function EvoLab({ tier }: { tier: Tier }) {
   const [levelIndex, setLevelIndex] = useState(0);
@@ -31,16 +33,23 @@ export function EvoLab({ tier }: { tier: Tier }) {
     setPop(makePop());
   }, []);
 
+  useEffect(() => {
+    sfx.startAmbient("evo");
+    return () => sfx.stopAmbient();
+  }, []);
+
   const level = EVO_LEVELS[levelIndex];
   const mean = pop.length ? meanTrait(pop, level.target) : 0;
 
   function toggle(i: number) {
     if (result) return;
+    sfx.play("click");
     setSelected((prev) => (prev.includes(i) ? prev.filter((x) => x !== i) : [...prev, i]));
   }
 
   function breedNext() {
     if (selected.length < 2 || result) return;
+    sfx.play("breed");
     const parents = selected.map((i) => pop[i]);
     const kids = nextGeneration(parents);
     const gen = generation + 1;
@@ -48,8 +57,13 @@ export function EvoLab({ tier }: { tier: Tier }) {
     setPop(kids);
     setSelected([]);
     setGeneration(gen);
-    if (newMean >= level.threshold) setResult("win");
-    else if (gen >= level.maxGen) setResult("lose");
+    if (newMean >= level.threshold) {
+      setResult("win");
+      sfx.play("win");
+    } else if (gen >= level.maxGen) {
+      setResult("lose");
+      sfx.play("lose");
+    }
   }
 
   function restart(i = levelIndex) {
@@ -133,7 +147,10 @@ export function EvoLab({ tier }: { tier: Tier }) {
         </div>
 
         {/* Creatures */}
-        <div className="grid grid-cols-4 gap-3">
+        <div
+          className="grid grid-cols-4 gap-3 rounded-xl p-3"
+          style={{ background: `linear-gradient(160deg, ${level.bg}33, #0e1526)` }}
+        >
           {pop.map((g, i) => (
             <CreatureCard
               key={i}
@@ -209,8 +226,11 @@ export function EvoLab({ tier }: { tier: Tier }) {
       </div>
 
       <aside className="space-y-5">
+        <div className="flex items-center justify-between">
+          <h3 className="text-xs uppercase tracking-wide text-slate-500">Habitats</h3>
+          <SoundToggle />
+        </div>
         <div>
-          <h3 className="mb-2 text-xs uppercase tracking-wide text-slate-500">Habitats</h3>
           <div className="grid grid-cols-3 gap-2">
             {EVO_LEVELS.map((lv, i) => (
               <button
