@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <title>SciVerse</title>
+    <style>
+      html, body {
+        margin: 0;
+        height: 100%;
+        background: #070b14;
+        color: #e2e8f0;
+        font-family: system-ui, sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .wrap { text-align: center; }
+      h1 { color: #34d399; font-size: 28px; margin: 12px 0 4px; }
+      p { color: #64748b; font-size: 14px; }
+      .dot {
+        width: 10px; height: 10px; border-radius: 50%;
+        background: #34d399; display: inline-block; margin: 0 3px;
+        animation: pulse 1.2s infinite ease-in-out;
+      }
+      .dot:nth-child(2) { animation-delay: .2s; background: #818cf8; }
+      .dot:nth-child(3) { animation-delay: .4s; background: #f472b6; }
+      @keyframes pulse { 0%, 100% { opacity: .3 } 50% { opacity: 1 } }
+    </style>
+  </head>
+  <body>
+    <!-- Fallback screen shown only if the live site can't be reached.
+         When online, Capacitor loads your Vercel URL (see capacitor.config.ts). -->
+    <div class="wrap">
+      <h1>SciVerse</h1>
+      <p>Connecting…</p>
+      <div style="margin-top:10px">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      </div>
+      <p style="margin-top:20px">If this screen stays, check your internet connection.</p>
+    </div>
+  </body>
+</html>
