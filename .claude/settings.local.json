@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(node --version)",
+      "PowerShell(npm --version)",
+      "PowerShell($node = Get-ChildItem \"$env:ProgramFiles\\\\nodejs\\\\node.exe\",\"$env:LOCALAPPDATA\\\\Programs\\\\nodejs\\\\node.exe\" -ErrorAction SilentlyContinue | Select-Object -First 1; if \\($node\\) { Write-Output \"NODE: $\\($node.FullName\\)\"; & $node.FullName --version; & \\(Join-Path $node.Directory \"npm.cmd\"\\) --version } else { Write-Output \"not found in default dirs\"; Get-Command node.exe -ErrorAction SilentlyContinue | Select-Object Source })",
+      "PowerShell($env:Path = \"C:\\\\Program Files\\\\nodejs;\" + $env:Path; Set-Location \"D:\\\\SciVerse Next\"; $env:NEXT_PUBLIC_SUPABASE_URL=\"https://placeholder.supabase.co\"; $env:NEXT_PUBLIC_SUPABASE_ANON_KEY=\"placeholder\"; npm run build 2>&1 | Select-Object -Last 45)",
+      "PowerShell($env:Path = \"C:\\\\Program Files\\\\nodejs;\" + $env:Path; Set-Location \"D:\\\\SciVerse Next\"; $env:NEXT_PUBLIC_SUPABASE_URL=\"https://placeholder.supabase.co\"; $env:NEXT_PUBLIC_SUPABASE_ANON_KEY=\"placeholder\"; npm run build 2>&1 | Select-Object -Last 40)",
+      "PowerShell($env:Path = \"C:\\\\Program Files\\\\nodejs;\" + $env:Path; Set-Location \"D:\\\\SciVerse Next\"; $env:NEXT_PUBLIC_SUPABASE_URL=\"https://placeholder.supabase.co\"; $env:NEXT_PUBLIC_SUPABASE_ANON_KEY=\"placeholder\"; npm run build 2>&1 | Select-String -Pattern \"Compiled|error|Error|warn|does not contain|Route|cell-siege|First Load\" | Select-Object -First 30)",
+      "Bash(git --version)",
+      "Bash(git init *)",
+      "Bash(git -c user.name=\"Krishna Salini G\" -c user.email=\"krishnasalinig@sssihl.edu.in\" add -A)",
+      "Bash(git -c 'user.name=Krishna Salini G' -c user.email=krishnasalinig@sssihl.edu.in commit -q -m 'SciVerse: hub + playable Cell Siege game *)"
+    ]
+  }
+}
